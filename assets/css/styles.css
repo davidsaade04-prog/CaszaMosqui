@@ -1400,7 +1400,7 @@ html.con-bienvenida .mosqui, html.con-bienvenida .btn-instalar, html.con-bienven
 @keyframes bv-escanear { from { top: 100%; } to { top: -20%; } }
 
 .bv-contenido { width: min(100%, 860px); display: grid; justify-items: center; text-align: center; }
-.bv-logo { position: relative; width: min(84vw, 470px); margin-bottom: 18px; }
+.bv-logo { position: relative; width: min(84vw, 390px); margin-bottom: 12px; }
 .bv-logo::before {   /* halo que late */
   content: ""; position: absolute; inset: 6% 2%; z-index: -1; border-radius: 50%;
   background: radial-gradient(closest-side, rgba(34, 211, 238, .55), transparent);
@@ -1475,6 +1475,21 @@ html.con-bienvenida .mosqui, html.con-bienvenida .btn-instalar, html.con-bienven
   font-size: .68rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #fff;
   background: #ef4444; box-shadow: 0 6px 16px rgba(239, 68, 68, .45);
 }
+/* Hablar con Mosqui: tarjeta ancha con el fumigador 3D saludando */
+.bv-opcion-mosqui {
+  grid-column: 1 / -1; grid-template-columns: 132px 1fr auto; padding: 8px 18px 8px 10px; animation-delay: 1s;
+  border-color: rgba(251, 146, 60, .55); background: linear-gradient(100deg, rgba(124, 45, 18, .55), rgba(9, 20, 34, .72) 55%);
+}
+.bv-opcion-mosqui:hover, .bv-opcion-mosqui:focus-visible { border-color: #fdba74; background: linear-gradient(100deg, rgba(154, 52, 18, .7), rgba(10, 42, 60, .85) 55%); }
+.bv-opcion-mosqui .bv-nuevo { background: #ea580c; box-shadow: 0 6px 16px rgba(234, 88, 12, .45); }
+.bv-opcion-mosqui .bv-flecha { color: #fdba74; }
+.bv-mosqui-figura {
+  position: relative; display: block; width: 132px; height: 150px; border-radius: 14px; overflow: hidden;
+  background: radial-gradient(90% 70% at 50% 100%, rgba(251, 146, 60, .35), transparent 70%);
+}
+.bv-mosqui-figura img { position: absolute; inset: 22px 26px; width: auto; height: calc(100% - 44px); margin: auto; transition: opacity .4s; }
+.bv-mosqui-figura.con-3d img { opacity: 0; }
+.bv-mosqui-figura canvas { position: absolute; inset: 0; }
 .bv-pie { margin: 18px 0 0; font-size: .82rem; color: #7fb7c6; animation: bv-subir .7s cubic-bezier(.2, .8, .2, 1) both 1.05s; }
 @keyframes bv-subir { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 
@@ -1512,6 +1527,8 @@ html.con-bienvenida .mosqui, html.con-bienvenida .btn-instalar, html.con-bienven
   .bv-opcion-txt strong { font-size: 1.08rem; }
   .bv-opcion-txt span { font-size: .84rem; }
   .bv-opcion-3d { order: -1; }   /* en el celular, lo nuevo primero */
+  .bv-opcion-mosqui { order: -2; grid-template-columns: 104px 1fr auto; padding: 6px 14px 6px 8px; }
+  .bv-mosqui-figura { width: 104px; height: 120px; }
   .bv-mosquito-1 { top: 8%; }
   .bv-mosquito-2 { top: 40%; }
 }

@@ -1,6 +1,7 @@
 <?php
 /**
- * CaszaMosqui — Pantalla de bienvenida: el logo y la elección de modo (normal o inmersivo).
+ * CaszaMosqui — Pantalla de bienvenida: el logo y la elección de modo (normal o inmersivo)
+ * o hablar con Mosqui, el fumigador 3D que conversa por voz (assets/js/mosqui-voz.js).
  * Se muestra cada vez que alguien entra a la página desde afuera (otro sitio, un link,
  * la app instalada o escribiendo la dirección). No aparece al volver al inicio desde otra
  * sección de CaszaMosqui ni con ?modo=normal (el botón "Modo normal" del modo inmersivo).
@@ -61,6 +62,17 @@ $mosquito = '<svg viewBox="0 0 64 40" aria-hidden="true"><g fill="none" stroke="
         </span>
         <span class="bv-flecha" aria-hidden="true">→</span>
       </a>
+      <a class="bv-opcion bv-opcion-mosqui" href="<?= e(BASE_URL) ?>/?modo=normal" data-js-modo-mosqui>
+        <span class="bv-nuevo">Nuevo · por voz</span>
+        <span class="bv-mosqui-figura" aria-hidden="true" data-js-bv-mosqui-3d>
+          <img src="<?= e(BASE_URL) ?>/assets/img/logo-mosqui-parche.webp" alt="" width="314" height="384" loading="lazy">
+        </span>
+        <span class="bv-opcion-txt">
+          <strong>Hablar con Mosqui</strong>
+          <span>Charlá por voz con el fumigador de CaszaMosqui: sacate las dudas sobre el dengue o cargá un reporte hablando, con foto si querés.</span>
+        </span>
+        <span class="bv-flecha" aria-hidden="true">→</span>
+      </a>
     </div>
     <p class="bv-pie">Podés cambiar de modo cuando quieras.</p>
   </div>
@@ -72,12 +84,14 @@ $mosquito = '<svg viewBox="0 0 64 40" aria-hidden="true"><g fill="none" stroke="
     var html = document.documentElement;
     var normal = d.querySelector('[data-js-modo-normal]');
     var inmersivo = d.querySelector('[data-js-modo-inmersivo]');
+    var mosqui = d.querySelector('[data-js-modo-mosqui]');
     var reducir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     function entrarNormal(ev) {
       if (ev) ev.preventDefault();
       d.classList.add('saliendo');
       setTimeout(function () {
+        if (figuraBv) { try { figuraBv.destruir(); } catch (e) {} figuraBv = null; }
         d.remove();
         html.classList.remove('con-bienvenida');
         var t = document.getElementById('hero-titulo');
@@ -88,7 +102,7 @@ $mosquito = '<svg viewBox="0 0 64 40" aria-hidden="true"><g fill="none" stroke="
     d.addEventListener('keydown', function (ev) {
       if (ev.key === 'Escape') entrarNormal(ev);
       if (ev.key === 'Tab') {               // el foco queda dentro de las dos opciones
-        var a = [normal, inmersivo], i = a.indexOf(document.activeElement);
+        var a = [normal, inmersivo, mosqui], i = a.indexOf(document.activeElement);
         ev.preventDefault();
         a[(i + (ev.shiftKey ? a.length - 1 : 1)) % a.length].focus();
       }
@@ -109,6 +123,40 @@ $mosquito = '<svg viewBox="0 0 64 40" aria-hidden="true"><g fill="none" stroke="
       });
     }
     ['pointerenter', 'focus', 'touchstart'].forEach(function (e) { inmersivo.addEventListener(e, precargar, { passive: true }); });
+    // Hablar con Mosqui: el fumigador 3D saluda en la tarjeta; al tocarla se entra a la página
+    // y se abre la conversación por voz (el Mosqui asistente de siempre sigue aparte).
+    var base = window.BASE_URL || <?= json_encode(BASE_URL) ?>;
+    var figuraBv = null, scriptVoz = null;
+    function cargarVoz() {
+      if (scriptVoz) return scriptVoz;
+      scriptVoz = new Promise(function (ok, no) {
+        if (window.MosquiVoz) return ok();
+        var s = document.createElement('script'); s.src = base + '/assets/js/mosqui-voz.js?v=20261201-voz';
+        s.onload = ok; s.onerror = no; document.head.appendChild(s);
+      });
+      return scriptVoz;
+    }
+    ['pointerenter', 'focus', 'touchstart'].forEach(function (e) { mosqui.addEventListener(e, cargarVoz, { passive: true }); });
+    mosqui.addEventListener('click', function (ev) {
+      if (ev.metaKey || ev.ctrlKey) return;
+      ev.preventDefault();
+      entrarNormal();
+      cargarVoz().then(function () { window.MosquiVoz.abrir(); }).catch(function () {
+        if (window.abrirMosqui) window.abrirMosqui();   // sin voz: queda el chat escrito
+      });
+    });
+    var caja = d.querySelector('[data-js-bv-mosqui-3d]');
+    if (!reducir && caja && window.WebGLRenderingContext) {
+      setTimeout(function () {
+        if (!d.isConnected) return;
+        import(base + '/assets/js/mosqui-3d.js?v=20261201-voz').then(function (m) {
+          return m.crearMosqui3D(caja, { logo: base + '/assets/img/logo-mosqui-parche.webp' });
+        }).then(function (f) {
+          if (!d.isConnected) { f.destruir(); return; }
+          figuraBv = f; caja.classList.add('con-3d'); f.saludarSiempre();
+        }).catch(function () {});
+      }, 900);
+    }
     d.setAttribute('tabindex', '-1');
     d.focus({ preventScroll: true });
   })();

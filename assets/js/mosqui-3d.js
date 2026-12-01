@@ -33,14 +33,12 @@ export async function crearMosqui3D(contenedor, opciones = {}) {
   grad.minFilter = grad.magFilter = THREE.NearestFilter; grad.needsUpdate = true;
   const toon = (color) => new THREE.MeshToonMaterial({ color, gradientMap: grad });
   const M = {
-    piel: toon(0xf3c9a0), pelo: toon(0x5a3820), mameluco: toon(0x5b82c2), mamelucoOsc: toon(0x41659f),
-    guante: toon(0x34363b), bota: toon(0x2b2b30), tanque: toon(0xf1f3f5), negro: toon(0x1f2125),
-    metal: toon(0x9aa5b1), manguera: toon(0x1c1d21), correa: toon(0x26282d), hebilla: toon(0xa7adb5),
-    mascara: toon(0x6f747b), filtro: toon(0xd6d0c2), filtroAro: toon(0xe0b43a), iris: toon(0x6b3e1e),
-    lente: new THREE.MeshPhongMaterial({ color: 0xdbe7ee, transparent: true, opacity: 0.55, shininess: 90 }),
-    blanco: new THREE.MeshBasicMaterial({ color: 0xffffff }),
-    pupila: new THREE.MeshBasicMaterial({ color: 0x1b1b1f }), boca: new THREE.MeshBasicMaterial({ color: 0x4a1218 }),
-    lengua: toon(0xe0636e), mejilla: new THREE.MeshBasicMaterial({ color: 0xf2937e, transparent: true, opacity: 0.3 }),
+    piel: toon(0xf2c08a), pelo: toon(0x4a2c1a), mameluco: toon(0x1f9d6a), mamelucoOsc: toon(0x157a52),
+    gorra: toon(0x1d5fa8), visera: toon(0xf28c28), guante: toon(0xf5b82e), bota: toon(0x2e2e33),
+    tanque: toon(0xeef3f8), franja: toon(0x1d5fa8), metal: toon(0x9aa5b1), manguera: toon(0x26292e),
+    correa: toon(0x34383f), blanco: new THREE.MeshBasicMaterial({ color: 0xffffff }),
+    pupila: new THREE.MeshBasicMaterial({ color: 0x1b1b1f }), boca: new THREE.MeshBasicMaterial({ color: 0x5c1620 }),
+    lengua: toon(0xe0636e), mejilla: new THREE.MeshBasicMaterial({ color: 0xf08f7a, transparent: true, opacity: 0.45 }),
     borde: new THREE.MeshBasicMaterial({ color: 0x14202a, side: THREE.BackSide }),
   };
 
@@ -64,7 +62,6 @@ export async function crearMosqui3D(contenedor, opciones = {}) {
     return malla(new THREE.PlaneGeometry(ancho, alto), new THREE.MeshBasicMaterial({ map: texLogo, transparent: true, alphaTest: 0.08 }));
   };
 
-  const LANZA = [0.35, 0, -0.25];
   /* ---------- Cuerpo ---------- */
   const raiz = new THREE.Group(); scene.add(raiz);
   const cadera = new THREE.Group(); cadera.position.y = 0.78; raiz.add(cadera);
@@ -76,93 +73,71 @@ export async function crearMosqui3D(contenedor, opciones = {}) {
     const bota = borde(esfera(0.13, M.bota, 1, 0.62, 1.45)); bota.position.set(s * 0.16, -0.72, 0.07); cadera.add(bota);
   }
 
-  // Torso (camisa-mameluco azul de trabajo)
+  // Torso (mameluco)
   const torso = new THREE.Group(); cadera.add(torso); R.torso = torso;
   const tronco = borde(capsula(0.36, 0.42, M.mameluco), 1.035); tronco.position.y = 0.42; tronco.scale.z = 0.8; torso.add(tronco);
-  const cinturon = malla(new THREE.CylinderGeometry(0.372, 0.372, 0.06, 40), M.mamelucoOsc); cinturon.position.y = 0.14; cinturon.scale.z = 0.8; torso.add(cinturon);
-  const cierre = malla(new THREE.BoxGeometry(0.016, 0.62, 0.01), M.mamelucoOsc); cierre.position.set(0, 0.45, 0.293); torso.add(cierre);
-  // Cuello de camisa: dos solapas
-  for (const s of [-1, 1]) { const sol = borde(malla(new THREE.BoxGeometry(0.15, 0.1, 0.025), M.mameluco), 1.08); sol.position.set(s * 0.09, 0.84, 0.17); sol.rotation.set(-0.5, s * 0.35, s * -0.55); torso.add(sol); }
-  // Bolsillos con tapa
-  for (const s of [-1, 1]) {
-    const b = malla(new THREE.BoxGeometry(0.15, 0.13, 0.02), M.mamelucoOsc); b.position.set(s * 0.17, 0.3, 0.275); b.rotation.y = s * 0.4; torso.add(b);
-    const t = malla(new THREE.BoxGeometry(0.16, 0.035, 0.03), M.mameluco); t.position.set(s * 0.17, 0.37, 0.285); t.rotation.y = s * 0.4; torso.add(t);
-  }
-  // Logo de CaszaMosqui en el pecho (lado izquierdo del personaje, a la derecha de la pantalla)
-  const logoPecho = parche(0.15);
-  if (logoPecho) { logoPecho.position.set(0.125, 0.47, 0.3); logoPecho.rotation.y = 0.28; torso.add(logoPecho); }
-  // Máscara respiradora colgando del cuello (como en la imagen)
-  const mascara = new THREE.Group(); mascara.position.set(0, 0.68, 0.31); mascara.rotation.x = 0.15; torso.add(mascara);
-  mascara.add(borde(esfera(0.085, M.mascara, 1.1, 1, 0.75), 1.06));
-  for (const s of [-1, 1]) {
-    const f = borde(malla(new THREE.CylinderGeometry(0.065, 0.065, 0.06, 24), M.filtro), 1.06); f.rotation.x = Math.PI / 2; f.rotation.z = s * 0.3; f.position.set(s * 0.12, -0.01, 0.01); mascara.add(f);
-    const aro = malla(new THREE.TorusGeometry(0.062, 0.012, 8, 24), M.filtroAro); aro.rotation.y = s * -0.3; aro.position.set(s * 0.125, -0.01, 0.045); mascara.add(aro);
-  }
-  const valvula = esfera(0.03, M.negro); valvula.position.set(0, -0.03, 0.065); mascara.add(valvula);
-  const tira = malla(new THREE.TorusGeometry(0.2, 0.012, 6, 30), M.negro); tira.rotation.x = Math.PI / 2 - 0.5; tira.position.set(0, 0.86, 0.06); torso.add(tira);
+  const cinturon = malla(new THREE.CylinderGeometry(0.372, 0.372, 0.07, 40), M.mamelucoOsc); cinturon.position.y = 0.16; cinturon.scale.z = 0.8; torso.add(cinturon);
+  const cierre = malla(new THREE.BoxGeometry(0.018, 0.5, 0.01), M.mamelucoOsc); cierre.position.set(0, 0.5, 0.292); torso.add(cierre);
+  const cuello = malla(new THREE.TorusGeometry(0.17, 0.045, 12, 32), M.mamelucoOsc); cuello.rotation.x = Math.PI / 2; cuello.position.y = 0.86; torso.add(cuello);
+  // Bolsillos
+  for (const s of [-1, 1]) { const b = malla(new THREE.BoxGeometry(0.13, 0.11, 0.02), M.mamelucoOsc); b.position.set(s * 0.19, 0.27, 0.27); b.rotation.y = s * 0.45; torso.add(b); }
+  // Logo en el pecho
+  const logoPecho = parche(0.25);
+  if (logoPecho) { logoPecho.position.set(0, 0.6, 0.305); logoPecho.rotation.x = -0.12; torso.add(logoPecho); }
 
-  // Mochila fumigadora blanca con tapa negra, palanca y el logo
-  const mochila = new THREE.Group(); mochila.position.set(0, 0.55, -0.33); torso.add(mochila); R.mochila = mochila;
-  const tanque = borde(capsula(0.25, 0.36, M.tanque), 1.035); tanque.scale.z = 0.72; mochila.add(tanque);
-  const tapa = borde(malla(new THREE.CylinderGeometry(0.12, 0.13, 0.1, 24), M.negro)); tapa.position.y = 0.46; mochila.add(tapa);
-  const baseT = malla(new THREE.CylinderGeometry(0.255, 0.255, 0.06, 36), M.negro); baseT.position.y = -0.36; baseT.scale.z = 0.72; mochila.add(baseT);
-  const palanca = malla(new THREE.CylinderGeometry(0.025, 0.025, 0.75, 10), M.negro); palanca.position.set(0.29, -0.02, 0.0); mochila.add(palanca);
-  const manija = malla(new THREE.CylinderGeometry(0.035, 0.035, 0.16, 10), M.negro); manija.position.set(0.29, 0.38, 0.06); manija.rotation.x = Math.PI / 2; mochila.add(manija);
-  const logoMochila = parche(0.32);
-  if (logoMochila) { logoMochila.position.set(0, 0.02, -0.185); logoMochila.rotation.y = Math.PI; mochila.add(logoMochila); }
-  const logoCostado = parche(0.2);
-  if (logoCostado) { logoCostado.position.set(0.255, 0.05, -0.02); logoCostado.rotation.y = Math.PI / 2; mochila.add(logoCostado); }
+  // Mochila fumigadora (con el logo en la espalda) y correas
+  const mochila = new THREE.Group(); mochila.position.set(0, 0.52, -0.33); torso.add(mochila); R.mochila = mochila;
+  const tanque = borde(capsula(0.24, 0.34, M.tanque), 1.035); tanque.scale.z = 0.72; mochila.add(tanque);
+  for (const y of [0.2, -0.2]) { const f = malla(new THREE.CylinderGeometry(0.246, 0.246, 0.05, 36), M.franja); f.position.y = y; f.scale.z = 0.72; mochila.add(f); }
+  const tapa = borde(malla(new THREE.CylinderGeometry(0.08, 0.09, 0.08, 20), M.visera)); tapa.position.y = 0.44; mochila.add(tapa);
+  const palanca = malla(new THREE.CylinderGeometry(0.018, 0.018, 0.62, 10), M.metal); palanca.position.set(0.27, -0.02, 0.02); palanca.rotation.z = 0.12; mochila.add(palanca);
+  const manija = malla(new THREE.CylinderGeometry(0.03, 0.03, 0.14, 10), M.correa); manija.position.set(0.31, -0.33, 0.02); manija.rotation.x = Math.PI / 2; mochila.add(manija);
+  const logoMochila = parche(0.3);
+  if (logoMochila) { logoMochila.position.set(0, 0.0, -0.18); logoMochila.rotation.y = Math.PI; mochila.add(logoMochila); }
   for (const s of [-1, 1]) {
-    const correa = malla(new THREE.BoxGeometry(0.075, 0.55, 0.025), M.correa); correa.position.set(s * 0.27, 0.58, 0.25); correa.rotation.set(-0.25, 0, s * 0.06); torso.add(correa);
-    const heb = malla(new THREE.BoxGeometry(0.085, 0.04, 0.03), M.hebilla); heb.position.set(s * 0.275, 0.42, 0.27); torso.add(heb);
-    const hombro = malla(new THREE.TorusGeometry(0.2, 0.034, 8, 20, Math.PI), M.correa); hombro.position.set(s * 0.25, 0.82, -0.03); hombro.rotation.y = Math.PI / 2; torso.add(hombro);
+    const correa = malla(new THREE.BoxGeometry(0.07, 0.5, 0.025), M.correa); correa.position.set(s * 0.2, 0.62, 0.27); correa.rotation.x = -0.28; torso.add(correa);
+    const hombro = malla(new THREE.TorusGeometry(0.2, 0.03, 8, 20, Math.PI), M.correa); hombro.position.set(s * 0.21, 0.82, -0.03); hombro.rotation.y = Math.PI / 2; torso.add(hombro);
   }
 
-  // Cabeza (joven, sonriente, pelo castaño despeinado y antiparras en la frente)
+  // Cabeza
   const cabeza = new THREE.Group(); cabeza.position.set(0, 1.25, 0.02); torso.add(cabeza); R.cabeza = cabeza;
   const cuelloPiel = malla(new THREE.CylinderGeometry(0.11, 0.12, 0.2, 20), M.piel); cuelloPiel.position.set(0, 0.95, 0); torso.add(cuelloPiel);
-  const craneo = borde(esfera(0.36, M.piel, 0.95, 1.04, 0.92, 48), 1.03); cabeza.add(craneo);
-  const menton = esfera(0.2, M.piel, 1, 0.8, 0.9); menton.position.set(0, -0.2, 0.12); cabeza.add(menton);
+  const craneo = borde(esfera(0.37, M.piel, 1, 0.96, 0.92, 48), 1.03); cabeza.add(craneo);
   for (const s of [-1, 1]) {
-    const oreja = borde(esfera(0.075, M.piel, 0.6, 1, 0.8)); oreja.position.set(s * 0.335, 0.0, -0.02); cabeza.add(oreja);
-    const mej = esfera(0.06, M.mejilla, 1, 0.7, 0.3); mej.position.set(s * 0.19, -0.08, 0.3); cabeza.add(mej);
+    const oreja = borde(esfera(0.075, M.piel, 0.6, 1, 0.8)); oreja.position.set(s * 0.355, 0.0, -0.02); cabeza.add(oreja);
+    const patilla = malla(new THREE.BoxGeometry(0.04, 0.14, 0.12), M.pelo); patilla.position.set(s * 0.33, 0.1, 0.03); patilla.rotation.z = s * 0.12; cabeza.add(patilla);
+    const mej = esfera(0.06, M.mejilla, 1, 0.7, 0.3); mej.position.set(s * 0.2, -0.09, 0.3); cabeza.add(mej);
   }
-  const nariz = borde(esfera(0.06, M.piel, 0.9, 1, 1), 1.06); nariz.position.set(0, -0.02, 0.34); cabeza.add(nariz);
-  // Pelo: casquete y mechones
-  const casquete = malla(new THREE.SphereGeometry(0.375, 40, 20, 0, Math.PI * 2, 0, 1.5), M.pelo);
-  casquete.rotation.x = -0.62; casquete.position.set(0, 0.03, -0.02); casquete.scale.set(0.97, 1.05, 0.95); cabeza.add(borde(casquete, 1.03));
-  // Mechones del flequillo, peinados hacia adelante y al costado (despeinado)
-  const mechones = [[-0.22, 0.33, 0.13, 0.9, 1.25], [-0.09, 0.37, 0.16, 0.5, 1.35], [0.05, 0.38, 0.16, -0.2, 1.4], [0.18, 0.35, 0.14, -0.7, 1.3], [0.28, 0.28, 0.08, -1.1, 1.2],
-    [-0.05, 0.4, 0.05, 0.4, 1.0], [0.12, 0.4, 0.0, -0.5, 1.0]];
-  for (const [x, y, z, rz, rx] of mechones) { const m = borde(esfera(0.085, M.pelo, 0.8, 1.35, 0.6, 16), 1.05); m.position.set(x, y, z); m.rotation.set(rx, 0, rz); cabeza.add(m); }
-  // Antiparras sobre la frente
-  const antiparras = new THREE.Group(); antiparras.position.set(0, 0.26, 0.0); antiparras.rotation.x = -0.2; cabeza.add(antiparras);
-  const banda = malla(new THREE.TorusGeometry(0.372, 0.022, 8, 48), M.negro); banda.rotation.x = Math.PI / 2 - 0.3; banda.position.set(0, 0.25, 0.0); banda.scale.set(0.96, 0.95, 1); cabeza.add(banda);
-  for (const s of [-1, 1]) {
-    const marco = borde(esfera(0.1, M.negro, 1.15, 0.72, 0.45, 24), 1.05); marco.position.set(s * 0.105, 0, 0.28); marco.rotation.y = s * 0.3; antiparras.add(marco);
-    const vidrio = esfera(0.092, M.lente, 1.15, 0.7, 0.45, 24); vidrio.position.set(s * 0.108, 0, 0.3); vidrio.rotation.y = s * 0.3; antiparras.add(vidrio);
-  }
+  const nuca = esfera(0.355, M.pelo, 1, 0.82, 1); nuca.position.set(0, 0.0, -0.05); cabeza.add(nuca);
+  const nariz = borde(esfera(0.08, M.piel, 1, 0.85, 0.9), 1.06); nariz.position.set(0, -0.03, 0.345); cabeza.add(nariz);
 
-  // Ojos grandes (iris marrón, con brillo) y cejas gruesas
+  // Ojos grandes (con brillo) y cejas
   R.ojos = []; R.pupilas = []; R.cejas = [];
   for (const s of [-1, 1]) {
-    const ojo = new THREE.Group(); ojo.position.set(s * 0.13, 0.07, 0.29); cabeza.add(ojo);
-    const blanco = borde(esfera(0.09, M.blanco, 0.92, 1.12, 0.55), 1.07); ojo.add(blanco);
+    const ojo = new THREE.Group(); ojo.position.set(s * 0.135, 0.06, 0.295); cabeza.add(ojo);
+    const blanco = borde(esfera(0.085, M.blanco, 0.9, 1.1, 0.55), 1.08); ojo.add(blanco);
     const pupila = new THREE.Group(); pupila.position.z = 0.04; ojo.add(pupila);
-    pupila.add(esfera(0.055, M.iris, 1, 1.1, 0.5));
-    const centro = esfera(0.03, M.pupila, 1, 1.1, 0.5); centro.position.z = 0.012; pupila.add(centro);
-    const brillo = esfera(0.016, M.blanco); brillo.position.set(0.018, 0.025, 0.026); pupila.add(brillo);
+    pupila.add(esfera(0.045, M.pupila, 1, 1.15, 0.5));
+    const brillo = esfera(0.014, M.blanco); brillo.position.set(0.015, 0.022, 0.022); pupila.add(brillo);
     R.ojos.push(ojo); R.pupilas.push(pupila);
-    const ceja = malla(new THREE.CapsuleGeometry(0.026, 0.1, 4, 10), M.pelo); ceja.rotation.z = Math.PI / 2;
+    const ceja = malla(new THREE.CapsuleGeometry(0.022, 0.09, 4, 10), M.pelo); ceja.rotation.z = Math.PI / 2;
     const cejaG = new THREE.Group(); cejaG.position.set(s * 0.135, 0.185, 0.31); cejaG.add(ceja); cejaG.userData.s = s; cabeza.add(cejaG); R.cejas.push(cejaG);
   }
 
-  // Boca sonriente (se abre al hablar)
-  const boca = new THREE.Group(); boca.position.set(0, -0.1, 0.305); cabeza.add(boca); R.boca = boca;
-  // Media esfera: borde de arriba recto (dientes) y abajo curvo = sonrisa
-  const hueco = malla(new THREE.SphereGeometry(0.085, 32, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2), M.boca); hueco.scale.set(1.7, 1.1, 0.5); boca.add(hueco);
-  const lengua = esfera(0.05, M.lengua, 1.5, 0.45, 0.5); lengua.position.set(0, -0.065, 0.015); boca.add(lengua);
-  const dientes = malla(new THREE.BoxGeometry(0.2, 0.035, 0.02), M.blanco); dientes.position.set(0, -0.016, 0.03); boca.add(dientes);
+  // Bigote y boca
+  for (const s of [-1, 1]) { const b = borde(esfera(0.075, M.pelo, 1.35, 0.5, 0.6), 1.06); b.position.set(s * 0.075, -0.115, 0.33); b.rotation.z = s * 0.28; cabeza.add(b); }
+  const boca = new THREE.Group(); boca.position.set(0, -0.2, 0.285); cabeza.add(boca); R.boca = boca;
+  const hueco = esfera(0.075, M.boca, 1.25, 1, 0.45); boca.add(hueco);
+  const lengua = esfera(0.045, M.lengua, 1.2, 0.5, 0.5); lengua.position.set(0, -0.035, 0.012); boca.add(lengua);
+  const dientes = malla(new THREE.BoxGeometry(0.09, 0.022, 0.02), M.blanco); dientes.position.set(0, 0.045, 0.02); boca.add(dientes);
+
+  // Gorra con visera
+  const gorra = new THREE.Group(); gorra.position.set(0, 0.165, -0.02); gorra.rotation.x = -0.16; cabeza.add(gorra);
+  gorra.add(borde(malla(new THREE.SphereGeometry(0.385, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2), M.gorra), 1.03));
+  const visera = borde(malla(new THREE.CylinderGeometry(0.3, 0.3, 0.03, 36, 1, false, -Math.PI / 2, Math.PI), M.gorra), 1.05);
+  visera.position.set(0, 0.02, 0.24); visera.scale.set(0.95, 1, 1.45); visera.rotation.x = 0.22;
+  const vincha = malla(new THREE.CylinderGeometry(0.387, 0.387, 0.05, 40, 1, true), M.visera); vincha.position.y = 0.03; gorra.add(vincha); gorra.add(visera);
+  const boton = esfera(0.035, M.visera); boton.position.y = 0.38; gorra.add(boton);
 
   // Brazos: hombro → codo → mano (s = -1 brazo derecho del personaje, a la izquierda de la pantalla)
   function crearBrazo(s) {
@@ -170,38 +145,34 @@ export async function crearMosqui3D(contenedor, opciones = {}) {
     B.hombro = new THREE.Group(); B.hombro.position.set(s * 0.42, 0.74, 0); torso.add(B.hombro);
     const sup = borde(capsula(0.1, 0.26, M.mameluco)); sup.position.y = -0.19; B.hombro.add(sup);
     B.codo = new THREE.Group(); B.codo.position.y = -0.4; B.hombro.add(B.codo);
-    const ant = borde(capsula(0.092, 0.22, M.mameluco)); ant.position.y = -0.16; B.codo.add(ant);
-    const puno = malla(new THREE.CylinderGeometry(0.1, 0.1, 0.07, 18), M.guante); puno.position.y = -0.3; B.codo.add(puno);
+    const ant = borde(capsula(0.09, 0.22, M.mameluco)); ant.position.y = -0.16; B.codo.add(ant);
+    const puno = malla(new THREE.CylinderGeometry(0.1, 0.1, 0.06, 18), M.mamelucoOsc); puno.position.y = -0.3; B.codo.add(puno);
     B.mano = new THREE.Group(); B.mano.position.y = -0.38; B.codo.add(B.mano);
-    B.mano.add(borde(esfera(0.1, M.guante, 1, 1, 0.75), 1.06));
-    for (let i = 0; i < 4; i++) { // dedos del guante
-      const d = borde(capsula(0.027, 0.07, M.guante), 1.08); d.position.set(s * (-0.06 + i * 0.04), -0.11 - (i === 1 || i === 2 ? 0.015 : 0), 0); d.rotation.z = s * (0.15 - i * 0.1); B.mano.add(d);
-    }
-    const pulgar = borde(capsula(0.03, 0.06, M.guante)); pulgar.position.set(-s * 0.09, -0.01, 0.04); pulgar.rotation.z = -s * 0.8; B.mano.add(pulgar);
+    B.mano.add(borde(esfera(0.11, M.guante, 1, 1.05, 0.85), 1.06));
+    const pulgar = borde(capsula(0.035, 0.06, M.guante)); pulgar.position.set(-s * 0.09, 0.02, 0.05); pulgar.rotation.z = -s * 0.7; B.mano.add(pulgar);
     return B;
   }
   R.brazoD = crearBrazo(-1); R.brazoI = crearBrazo(1);
 
-  // Lanza fumigadora negra en la mano izquierda (a la derecha de la pantalla)
-  const lanza = new THREE.Group(); R.brazoI.mano.add(lanza);
-  lanza.position.set(0.0, -0.04, 0.05); lanza.rotation.set(LANZA[0], LANZA[1], LANZA[2]);
-  const caño = malla(new THREE.CylinderGeometry(0.02, 0.02, 0.8, 10), M.negro); caño.position.y = 0.34; lanza.add(caño);
-  const empuñadura = malla(new THREE.CylinderGeometry(0.035, 0.035, 0.18, 12), M.negro); lanza.add(empuñadura);
-  const gatillo = malla(new THREE.BoxGeometry(0.02, 0.06, 0.04), toon(0xc0392b)); gatillo.position.set(0, 0.1, 0.04); lanza.add(gatillo);
-  const pico = borde(malla(new THREE.ConeGeometry(0.035, 0.08, 14), toon(0xc8a050))); pico.position.y = 0.77; lanza.add(pico);
+  // Lanza fumigadora en la mano derecha
+  const lanza = new THREE.Group(); R.brazoD.mano.add(lanza);
+  lanza.position.set(0.0, -0.02, 0.06); lanza.rotation.set(0.9, 0, 1.45);
+  const caño = malla(new THREE.CylinderGeometry(0.016, 0.016, 0.75, 10), M.metal); caño.position.y = 0.32; lanza.add(caño);
+  const empuñadura = malla(new THREE.CylinderGeometry(0.03, 0.03, 0.16, 12), M.correa); lanza.add(empuñadura);
+  const pico = borde(malla(new THREE.ConeGeometry(0.035, 0.08, 14), M.visera)); pico.position.y = 0.72; lanza.add(pico);
   R.pico = pico;
 
   // Manguera: se recalcula cada cuadro entre la mochila y la empuñadura
   const mangueraMalla = malla(new THREE.BufferGeometry(), M.manguera); scene.add(mangueraMalla);
   const pA = new THREE.Vector3(), pB = new THREE.Vector3(), pM1 = new THREE.Vector3(), pM2 = new THREE.Vector3();
   function actualizarManguera() {
-    mochila.localToWorld(pA.set(0.2, -0.38, 0.05));
-    lanza.localToWorld(pB.set(0, -0.09, 0));
-    cadera.localToWorld(pM1.set(0.44, 0.05, -0.1));
-    pM2.copy(pB).add(new THREE.Vector3(0.03, -0.22, 0));
+    mochila.localToWorld(pA.set(-0.2, -0.38, 0.05));
+    lanza.localToWorld(pB.set(0, -0.08, 0));
+    cadera.localToWorld(pM1.set(-0.42, 0.05, -0.12));
+    pM2.copy(pB).add(new THREE.Vector3(-0.05, -0.25, 0));
     const curva = new THREE.CatmullRomCurve3([pA, pM1, pM2, pB]);
     mangueraMalla.geometry.dispose();
-    mangueraMalla.geometry = new THREE.TubeGeometry(curva, 24, 0.024, 6, false);
+    mangueraMalla.geometry = new THREE.TubeGeometry(curva, 24, 0.022, 6, false);
   }
 
   // Nubecita de fumigación (para festejar)
@@ -264,7 +235,7 @@ export async function crearMosqui3D(contenedor, opciones = {}) {
     cabeza.rotation.y = L(cabeza.rotation.y, cy, 0.08);
 
     // Boca
-    const abierta = festejo ? 0.85 : 0.42 + voz * 0.75;
+    const abierta = festejo ? 0.75 : 0.14 + voz * 0.95;
     boca.scale.y = L(boca.scale.y, abierta, 0.5);
     boca.scale.x = L(boca.scale.x, festejo ? 1.25 : 1 - voz * 0.15, 0.4);
 
@@ -289,20 +260,19 @@ export async function crearMosqui3D(contenedor, opciones = {}) {
     });
 
     // Brazo izquierdo: gestos al hablar, saludo, festejo, mano al mentón al pensar
-    // Brazo derecho (izquierda de la pantalla): saluda y gesticula, como en la imagen
-    const G = R.brazoD, W = R.brazoI;
+    const BI = R.brazoI, BD = R.brazoD;
     let hx = 0.15, hz = 0.18, ex = -0.25, mz = 0;
     if (hablando) { hx = -0.55 + Math.sin(t * 3.1) * 0.35 * (0.5 + voz); hz = 0.35 + Math.sin(t * 2.3) * 0.15; ex = -0.9 + Math.sin(t * 4.2) * 0.3; mz = Math.sin(t * 5) * 0.3; }
     if (estado === 'pensando') { hx = -1.5; hz = -0.15; ex = -2.0; }
-    if (saludo || festejo) { hx = -0.25; hz = 2.45; ex = -0.35; mz = Math.sin(t * 12) * 0.45; }
-    G.hombro.rotation.x = L(G.hombro.rotation.x, hx, 0.12);
-    G.hombro.rotation.z = L(G.hombro.rotation.z, -hz, 0.12);
-    G.codo.rotation.x = L(G.codo.rotation.x, ex, 0.12);
-    G.mano.rotation.z = L(G.mano.rotation.z, -mz, 0.2);
-    // Brazo izquierdo (derecha de la pantalla): sostiene la lanza; la levanta para rociar al festejar
-    W.hombro.rotation.x = L(W.hombro.rotation.x, festejo ? -1.0 : -0.3 + (hablando ? Math.sin(t * 2.4) * 0.06 : 0), 0.1);
-    W.hombro.rotation.z = L(W.hombro.rotation.z, 0.2, 0.1);
-    W.codo.rotation.x = L(W.codo.rotation.x, festejo ? -0.6 : -0.9, 0.1);
+    if (saludo || festejo) { hx = -0.2; hz = 2.5; ex = -0.4; mz = Math.sin(t * 12) * 0.5; }
+    BI.hombro.rotation.x = L(BI.hombro.rotation.x, hx, 0.12);
+    BI.hombro.rotation.z = L(BI.hombro.rotation.z, hz, 0.12);
+    BI.codo.rotation.x = L(BI.codo.rotation.x, ex, 0.12);
+    BI.mano.rotation.z = L(BI.mano.rotation.z, mz, 0.2);
+    // Brazo derecho: sostiene la lanza; la levanta para rociar al festejar
+    BD.hombro.rotation.x = L(BD.hombro.rotation.x, festejo ? -1.0 : -0.35 + (hablando ? Math.sin(t * 2.4) * 0.06 : 0), 0.1);
+    BD.hombro.rotation.z = L(BD.hombro.rotation.z, -0.22, 0.1);
+    BD.codo.rotation.x = L(BD.codo.rotation.x, festejo ? -0.6 : -1.05, 0.1);
 
     // Gotas de fumigación
     gotas.forEach((g) => {
@@ -323,9 +293,11 @@ export async function crearMosqui3D(contenedor, opciones = {}) {
     renderer.domElement.style.width = '100%'; renderer.domElement.style.height = '100%';
     camara.aspect = w / h;
     // Encuadre: de las rodillas a la gorra, más cerca en pantallas apaisadas bajas
-    const ancho = w / h > 1.4;
-    MIRA.y = ancho ? 1.62 : 1.5;
-    camara.position.set(0, MIRA.y + 0.12, ancho ? 4.7 : 4.5);
+    // Encuadre según la forma del escenario: apaisado → de la cintura a la gorra; alto → cuerpo entero
+    const r = w / h;
+    const [y, z] = r > 1.4 ? [1.62, 4.7] : r > 1.0 ? [1.55, 5.0] : [1.36, 5.6];
+    MIRA.y = y;
+    camara.position.set(0, y + 0.12, z);
     camara.lookAt(MIRA);
     camara.updateProjectionMatrix();
   }
@@ -346,6 +318,7 @@ export async function crearMosqui3D(contenedor, opciones = {}) {
     setFuenteVoz(fn) { fuenteVoz = fn || null; },
     hablarSimulado(ms) { simHasta = reloj.elapsedTime + Math.min(ms, 8000) / 1000; },
     saludar() { saludoHasta = reloj.elapsedTime + 2.2; },
+    saludarSiempre() { saludoHasta = Infinity; },
     presentarse() { giro = { t0: reloj.elapsedTime, dur: 1.8 }; saludoHasta = reloj.elapsedTime + 3.8; },
     festejar() { festejoHasta = reloj.elapsedTime + 2.6; setTimeout(rociar, 350); },
     pausar() { if (activo) { renderer.setAnimationLoop(null); activo = false; } },
