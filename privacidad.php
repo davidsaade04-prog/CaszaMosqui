@@ -109,6 +109,10 @@ require __DIR__ . '/inc/cabecera.php';
           (<strong>Claude, de Anthropic</strong>, con servidores fuera de Argentina) limitado a temas de dengue, zika y chikungunya.
           Esas respuestas se marcan con <em>"✨ Respuesta generada con IA"</em> y pueden tener errores: <strong>no reemplazan la consulta médica</strong>.
           No escribas datos personales en el chat.</li>
+        <li><strong>Conversar con Mosqui por voz</strong> es opcional. Al tocar «Hablar con Mosqui», tu voz se envía a <strong>ElevenLabs</strong>
+          (servidores fuera de Argentina) para convertirla en texto y responderte con una voz generada por IA, con la misma información verificada.
+          El audio no se graba y la transcripción se borra a los 30 días. Si cargás un reporte hablando, Mosqui te lee los datos y este aviso, y
+          <strong>solo lo envía si decís que aceptás</strong>; se guarda lo mismo que con el formulario y te da el número de reporte. No digas datos personales.</li>
         <li><strong>El semáforo de riesgo no es una IA:</strong> son reglas simples y públicas. Criaderos activos en el barrio (sin controlar o verificados):
           0–1 bajo, 2–3 medio, 4 o más alto. Si el clima real es favorable para el mosquito, se suma un punto o dos; <strong>si no hay datos reales del clima, no se suma nada</strong>.</li>
         <li><strong>Las casas del modo inmersivo son ilustrativas:</strong> muestran cómo se llena cada manzana; no son las viviendas reales.</li>

@@ -21,7 +21,7 @@ require_once __DIR__ . '/inc/helpers.php';
   <link rel="icon" href="<?= e(BASE_URL) ?>/assets/img/app/favicon-48.png" type="image/png">
   <link rel="apple-touch-icon" href="<?= e(BASE_URL) ?>/assets/img/app/apple-touch-icon.png">
   <link rel="stylesheet" href="<?= e(BASE_URL) ?>/assets/css/styles.css?v=20261116-botones">
-  <link rel="stylesheet" href="<?= e(BASE_URL) ?>/assets/css/chatbot.css?v=20261116-arriba">
+  <link rel="stylesheet" href="<?= e(BASE_URL) ?>/assets/css/chatbot.css?v=20261130-fumigador">
   <script>window.BASE_URL = <?= json_encode(BASE_URL) ?>;</script>
   <style>
     .test-container { max-width: 720px; margin: 0 auto; }
@@ -241,6 +241,6 @@ require_once __DIR__ . '/inc/helpers.php';
   });
 </script>
 <script src="<?= e(BASE_URL) ?>/assets/js/offline.js?v=20261116-instalar"></script>
-<script src="<?= e(BASE_URL) ?>/assets/js/chatbot.js?v=20261116-privacidad"></script>
+<script src="<?= e(BASE_URL) ?>/assets/js/chatbot.js?v=20261130-fumigador"></script>
 </body>
 </html>

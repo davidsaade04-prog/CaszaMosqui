@@ -23,6 +23,6 @@
 <script src="<?= e(BASE_URL) ?>/assets/js/centros-salud.js?v=20261116-salud"></script>
 <script src="<?= e(BASE_URL) ?>/assets/js/reporte-extra.js?v=20261019-gps"></script>
 <script src="<?= e(BASE_URL) ?>/assets/js/offline.js?v=20261116-instalar"></script>
-<script src="<?= e(BASE_URL) ?>/assets/js/chatbot.js?v=20261116-privacidad"></script>
+<script src="<?= e(BASE_URL) ?>/assets/js/chatbot.js?v=20261130-fumigador"></script>
 </body>
 </html>
