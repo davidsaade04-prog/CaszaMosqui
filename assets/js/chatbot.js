@@ -51,7 +51,7 @@
   raiz.className = 'mosqui';
   raiz.innerHTML = `
     <button type="button" class="mosqui-lanzador" aria-expanded="false" aria-controls="mosqui-panel">
-      <span class="mosqui-lanzador-ico" aria-hidden="true">🦟</span>
+      <span class="mosqui-lanzador-ico con-cara" aria-hidden="true">🦟</span>
       <span class="mosqui-lanzador-txt">¿Dudas? Preguntale a Mosqui</span>
     </button>
     <section class="mosqui-panel" id="mosqui-panel" role="dialog" aria-label="Mosqui, el fumigador de CaszaMosqui" hidden>

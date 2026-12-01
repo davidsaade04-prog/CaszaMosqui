@@ -98,7 +98,8 @@
    Mosqui 3D: escenario del fumigador animado y conversación por voz
    ============================================================ */
 .mosqui-panel { width: 400px; height: min(720px, calc(100vh - 40px)); }
-.mosqui-avatar { background: #fff url('../img/logo-mosqui-parche.webp') center / 82% no-repeat; font-size: 0; }
+.mosqui-avatar { background: #fff url('../img/mosqui-cara.webp') center / cover no-repeat; font-size: 0; overflow: hidden; }
+.mosqui-lanzador-ico.con-cara { width: 40px; height: 40px; border-radius: 50%; background: #fff url('../img/mosqui-cara.webp') center / cover no-repeat; font-size: 0; box-shadow: 0 0 0 2px #fff; }
 .mosqui-escenario {
   position: relative; flex: 0 0 auto; height: 250px;
   background: radial-gradient(120% 90% at 50% 100%, #b9e6d6 0%, #e3f4ef 55%, #f3faf8 100%);
