@@ -15,7 +15,7 @@
   const API = BASE + '/api/index.php?route=';
   const AGENTE = window.MOSQUI_AGENTE || 'agent_7301m8qea2tee2jreazxgc0pmt4w';
   const SDK_URLS = ['https://cdn.jsdelivr.net/npm/@elevenlabs/client@1.26.0/+esm', 'https://esm.sh/@elevenlabs/client@1.26.0'];
-  const V = '20261201-voz';
+  const V = '20261201-oscuro';
 
   const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const norm = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')

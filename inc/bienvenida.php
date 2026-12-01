@@ -69,7 +69,7 @@ $mosquito = '<svg viewBox="0 0 64 40" aria-hidden="true"><g fill="none" stroke="
         </span>
         <span class="bv-opcion-txt">
           <strong>Hablar con Mosqui</strong>
-          <span>Charlá por voz con el fumigador de CaszaMosqui: sacate las dudas sobre el dengue o cargá un reporte hablando, con foto si querés.</span>
+          <span>Charlá por voz con el fumigador de CaszaMosqui: sacate las dudas sobre el dengue o cargá un reporte hablando.</span>
         </span>
         <span class="bv-flecha" aria-hidden="true">→</span>
       </a>
@@ -131,7 +131,7 @@ $mosquito = '<svg viewBox="0 0 64 40" aria-hidden="true"><g fill="none" stroke="
       if (scriptVoz) return scriptVoz;
       scriptVoz = new Promise(function (ok, no) {
         if (window.MosquiVoz) return ok();
-        var s = document.createElement('script'); s.src = base + '/assets/js/mosqui-voz.js?v=20261201-voz';
+        var s = document.createElement('script'); s.src = base + '/assets/js/mosqui-voz.js?v=20261201-oscuro';
         s.onload = ok; s.onerror = no; document.head.appendChild(s);
       });
       return scriptVoz;
